@@ -11,8 +11,19 @@ Underneath, the resolvers use 2 different mock servers:
 
 To try this locally, run the following:
 
-1. `yarn`
-2. `yarn dev`
+1. `pnpm install`
+2. `pnpm dev`
+
+`pnpm dev` runs `vc dev` on port 8182, reading `API_TOKEN` (a Vercel token) from `.env`.
+
+## docker
+
+To run the dev server in a container (the image doesn't include `.env`, so pass it at run time):
+
+```
+docker build -t gt-forza .
+docker run --rm -p 8182:8182 --env-file .env gt-forza
+```
 
 
 ## graphql

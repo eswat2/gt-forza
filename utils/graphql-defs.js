@@ -9,17 +9,13 @@ const FH5_HOST = process.env.FH5_HOST
 // console.log(API_HOST)
 // console.log(FH5_HOST)
 
-// NOTE:  this seems convoluted...
-const fetchApi = async (host, api, obj, callback) => {
-  const keys = obj ? Object.keys(obj) : []
-  const url = keys.reduce((glob, key, index) => {
-    return `${glob}${index > 0 ? '&' : '?'}${key}=${obj[key]}`
-  }, `${host}/api/${api}`)
-
-  const data = await got(url).json()
-
-  // NOTE:  once we have the data, pass it to the callback...
-  callback && callback(data)
+// fetch `${host}/api/${api}` with the given query params as json...
+const promiseApi = (host, api, params) => {
+  const url = new URL(`${host}/api/${api}`)
+  Object.entries(params ?? {}).forEach(([key, value]) =>
+    url.searchParams.set(key, value)
+  )
+  return got(url).json()
 }
 
 // GRAPHQL -------------------------------------------
@@ -78,14 +74,6 @@ const schema = buildSchema(`
     vehicles: Int
   }
 `)
-
-const promiseApi = (host, api, obj) => {
-  return new Promise((resolve, reject) => {
-    fetchApi(host, api, obj, (data) => {
-      resolve(data)
-    })
-  })
-}
 
 // Provide resolver functions for your schema fields
 const resolvers = {
